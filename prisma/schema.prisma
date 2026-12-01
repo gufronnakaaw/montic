@@ -1,0 +1,155 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid(7)) @map("_id") @db.Uuid
+  username      String    @unique
+  password_hash String
+  last_login_at DateTime? @db.Timestamptz(3)
+  created_at    DateTime  @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@map("users")
+}
+
+enum DataSourceKind {
+  prometheus
+  alertmanager
+
+  @@map("data_source_kind")
+}
+
+enum AuthType {
+  none
+  basic
+  bearer
+
+  @@map("auth_type")
+}
+
+model DataSource {
+  id         String         @id @default(uuid(7)) @map("_id") @db.Uuid
+  name       String         @unique
+  kind       DataSourceKind @default(prometheus)
+  url        String
+  auth_type  AuthType       @default(none)
+  username   String?
+  secret     String?
+  is_default Boolean        @default(false)
+  created_at DateTime       @default(now()) @db.Timestamptz(3)
+  updated_at DateTime       @updatedAt @db.Timestamptz(3)
+
+  targets Target[]
+
+  @@map("data_sources")
+}
+
+enum Scheme {
+  http
+  https
+
+  @@map("scheme")
+}
+
+model Target {
+  id                  String   @id @default(uuid(7)) @map("_id") @db.Uuid
+  data_source_id      String   @db.Uuid
+  job                 String
+  address             String
+  display_name        String?
+  scheme              Scheme   @default(http)
+  metrics_path        String   @default("/metrics")
+  scrape_interval     String?
+  scrape_timeout      String?
+  module              String?
+  labels              Json     @default("{}")
+  tls_skip_verify     Boolean  @default(false)
+  basic_auth_username String?
+  basic_auth_password String?
+  enabled             Boolean  @default(true)
+  created_at          DateTime @default(now()) @db.Timestamptz(3)
+  updated_at          DateTime @updatedAt @db.Timestamptz(3)
+
+  data_source DataSource @relation(fields: [data_source_id], references: [id], onDelete: Cascade)
+
+  @@unique([data_source_id, job, address])
+  @@index([job, enabled])
+  @@map("targets")
+}
+
+enum Visualization {
+  line
+  area
+  bar
+  stat
+  table
+
+  @@map("visualization")
+}
+
+model Dashboard {
+  id          String   @id @default(uuid(7)) @map("_id") @db.Uuid
+  title       String
+  slug        String   @unique
+  description String?
+  pinned      Boolean  @default(false)
+  position    Int      @default(0)
+  created_at  DateTime @default(now()) @db.Timestamptz(3)
+  updated_at  DateTime @updatedAt @db.Timestamptz(3)
+
+  panels Panel[]
+
+  @@index([pinned, position])
+  @@map("dashboards")
+}
+
+model Panel {
+  id            String        @id @default(uuid(7)) @map("_id") @db.Uuid
+  dashboard_id  String        @db.Uuid
+  title         String
+  query         String
+  visualization Visualization @default(line)
+  unit          String?
+  options       Json          @default("{}")
+  grid_x        Int           @default(0)
+  grid_y        Int           @default(0)
+  grid_w        Int           @default(6)
+  grid_h        Int           @default(4)
+  created_at    DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at    DateTime      @updatedAt @db.Timestamptz(3)
+
+  dashboard Dashboard @relation(fields: [dashboard_id], references: [id], onDelete: Cascade)
+
+  @@index([dashboard_id])
+  @@map("panels")
+}
+
+enum TokenScope {
+  service_discovery
+  mcp
+
+  @@map("token_scope")
+}
+
+model ApiToken {
+  id           String     @id @default(uuid(7)) @map("_id") @db.Uuid
+  name         String
+  scope        TokenScope @default(service_discovery)
+  token_hash   String     @unique
+  prefix       String
+  expires_at   DateTime?  @db.Timestamptz(3)
+  last_used_at DateTime?  @db.Timestamptz(3)
+  revoked_at   DateTime?  @db.Timestamptz(3)
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  tools        String[]   @default([])
+
+  @@index([scope])
+  @@map("api_tokens")
+}
