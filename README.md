@@ -80,7 +80,7 @@ Servers are the hosts that expose node_exporter's `node_uname_info`. Scrape targ
 ### 1. Install
 
 ```bash
-git clone <your-fork-url> montic
+git clone https://github.com/gufronnakaaw/montic.git
 cd montic
 bun install
 cp .env.example .env
@@ -245,3 +245,7 @@ bun run start
 ```
 
 Migrations run automatically on start. Back up your database before upgrading across a release that lists a migration.
+
+## License
+
+[MIT](LICENSE)
