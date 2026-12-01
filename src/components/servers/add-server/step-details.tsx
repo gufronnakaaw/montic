@@ -1,0 +1,161 @@
+"use client"
+
+import * as React from "react"
+
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { FilterDropdown, type DropdownOption } from "@/components/montic/filter-dropdown"
+import { LabelsEditor } from "./labels-editor"
+import type { FieldErrors, ServerForm } from "./validation"
+
+export const INTERVALS = [
+  { value: "15s", label: "15s" },
+  { value: "30s", label: "30s" },
+  { value: "1m", label: "1m" },
+]
+
+const input = "h-9 border-line-2 bg-surface-2 text-base text-ink placeholder:text-ink-4 md:text-[13px] dark:bg-surface-2"
+
+type InputProps = { id: string; "aria-invalid"?: true; "aria-describedby"?: string }
+
+function Field({
+  id,
+  label,
+  error,
+  className,
+  children,
+}: {
+  id: string
+  label: string
+  error?: string
+  className?: string
+  children: (p: InputProps) => React.ReactNode
+}) {
+  return (
+    <div className={className}>
+      <Label htmlFor={id} className="mb-1.5 text-[12.5px] text-ink-2">
+        {label}
+      </Label>
+      {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": error ? `${id}-error` : undefined })}
+      {error ? (
+        <p id={`${id}-error`} className="mt-1 text-[12px] text-red">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+export function StepDetails({
+  form,
+  errors,
+  show,
+  nameRef,
+  onChange,
+  onBlur,
+  sources,
+  endpointNotice,
+}: {
+  form: ServerForm
+  errors: FieldErrors
+  show: { name: boolean; host: boolean; port: boolean; labels: boolean }
+  nameRef: React.RefObject<HTMLInputElement | null>
+  onChange: (patch: Partial<ServerForm>) => void
+  onBlur: (f: "name" | "host" | "port") => void
+  sources: DropdownOption[]
+  endpointNotice?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Field id="node-name" label="Display name" error={show.name ? errors.name : undefined}>
+        {(p) => (
+          <Input
+            {...p}
+            ref={nameRef}
+            value={form.name}
+            onChange={(e) => onChange({ name: e.target.value })}
+            onBlur={() => onBlur("name")}
+            placeholder="prod-04"
+            autoComplete="off"
+            spellCheck={false}
+            className={input}
+          />
+        )}
+      </Field>
+
+      <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
+        <Field id="node-host" label="Host / IP" error={show.host ? errors.host : undefined}>
+          {(p) => (
+            <Input
+              {...p}
+              value={form.host}
+              onChange={(e) => onChange({ host: e.target.value })}
+              onBlur={() => onBlur("host")}
+              placeholder="10.0.1.14 or node.example.com"
+              autoComplete="off"
+              spellCheck={false}
+              className={input + " font-mono"}
+            />
+          )}
+        </Field>
+        <Field id="node-port" label="Port" error={show.port ? errors.port : undefined}>
+          {(p) => (
+            <Input
+              {...p}
+              value={form.port}
+              onChange={(e) => onChange({ port: e.target.value })}
+              onBlur={() => onBlur("port")}
+              inputMode="numeric"
+              autoComplete="off"
+              className={input + " font-mono"}
+            />
+          )}
+        </Field>
+      </div>
+      {endpointNotice}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <span className="mb-1.5 block text-[12.5px] leading-none font-medium text-ink-2">Data source</span>
+          {sources.length ? (
+            <FilterDropdown
+              size="md"
+              heading="Data source"
+              options={sources}
+              value={form.source}
+              onValueChange={(source) => onChange({ source })}
+              mono
+              className="h-9 w-full justify-between bg-surface-2"
+              menuClassName="min-w-[200px]"
+            />
+          ) : (
+            <div className="flex h-9 items-center rounded-[9px] border border-line-2 bg-surface-2 px-2.5 font-mono text-xs text-ink-3">
+              none yet
+            </div>
+          )}
+        </div>
+        <div>
+          <span className="mb-1.5 block text-[12.5px] leading-none font-medium text-ink-2">Scrape interval</span>
+          <FilterDropdown
+            size="md"
+            heading="Scrape interval"
+            options={INTERVALS}
+            value={form.interval}
+            onValueChange={(interval) => onChange({ interval })}
+            mono
+            className="h-9 w-full justify-between bg-surface-2"
+          />
+        </div>
+      </div>
+
+      <div>
+        <span className="mb-1.5 block text-[12.5px] leading-none font-medium text-ink-2">Labels</span>
+        <LabelsEditor
+          labels={form.labels}
+          errors={show.labels ? errors.labels : undefined}
+          onChange={(labels) => onChange({ labels })}
+        />
+      </div>
+    </div>
+  )
+}
