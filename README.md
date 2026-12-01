@@ -207,6 +207,25 @@ DATABASE_URL="postgresql://montic:montic@localhost:5432/montic"
 
 ## Deployment
 
+**Docker.** Images for `linux/amd64` and `linux/arm64` are published to `ghcr.io/gufronnakaaw/montic`. The bundled Compose file runs montic with its own PostgreSQL:
+
+```bash
+curl -O https://raw.githubusercontent.com/gufronnakaaw/montic/main/docker-compose.yml
+echo "MONTIC_SECRET_KEY=$(openssl rand -base64 32)" > .env
+docker compose up -d
+```
+
+montic is then on [http://localhost:3000](http://localhost:3000) and runs its migrations on every start. To use an existing database instead, run the image on its own:
+
+```bash
+docker run -d --name montic -p 3000:3000 \
+  -e DATABASE_URL="postgresql://montic:password@db.example.com:5432/montic" \
+  -e MONTIC_SECRET_KEY="<generated key>" \
+  ghcr.io/gufronnakaaw/montic:latest
+```
+
+Set `POSTGRES_PASSWORD` in `.env` before the first start to change the bundled database password, and `MONTIC_PORT` to publish on another port. Run `docker compose up -d --build` to build the image from source instead of pulling it.
+
 **Your own server.** Run `bun run build` and `bun run start` behind a reverse proxy that terminates HTTPS (Caddy, nginx, Traefik). Set `MONTIC_PUBLIC_URL` to the public address.
 
 **Vercel.** Import the repository, add the variables under **Settings → Environment Variables** and deploy. The `vercel-build` script migrates the database before building. You can create the database from Vercel's **Storage** tab with the Neon integration, which fills in `DATABASE_URL`.
