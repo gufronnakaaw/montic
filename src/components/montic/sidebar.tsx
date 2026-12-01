@@ -24,7 +24,7 @@ import { toggleSidebar, useShell } from "./shell"
 import { SidebarRail } from "./sidebar-rail"
 import { useStatus } from "./use-status"
 
-const REPO_URL = "https://github.com/"
+const REPO_URL = "https://github.com/gufronnakaaw/montic"
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
