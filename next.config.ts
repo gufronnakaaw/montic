@@ -1,9 +1,21 @@
 import type { NextConfig } from "next";
 
+import pkg from "./package.json";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: {
+    MONTIC_VERSION: pkg.version,
+  },
+  allowedDevOrigins: ["192.168.1.15", "192.168.*.*"],
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      { source: "/nodes", destination: "/servers", permanent: true },
+      { source: "/settings", destination: "/settings/data-sources", permanent: false },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
