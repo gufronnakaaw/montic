@@ -1,0 +1,14 @@
+.git
+.github
+.next
+.vercel
+node_modules
+src/generated
+.env*
+!.env.example
+*.md
+*.tsbuildinfo
+next-env.d.ts
+Dockerfile
+docker-compose.yml
+.dockerignore

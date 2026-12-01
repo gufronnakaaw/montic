@@ -1,0 +1,36 @@
+services:
+  montic:
+    image: ghcr.io/gufronnakaaw/montic:latest
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${MONTIC_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql://montic:${POSTGRES_PASSWORD:-montic}@db:5432/montic
+      MONTIC_SECRET_KEY: ${MONTIC_SECRET_KEY:?Set MONTIC_SECRET_KEY in .env, see README}
+      MONTIC_PUBLIC_URL: ${MONTIC_PUBLIC_URL:-}
+      PROMETHEUS_URL: ${PROMETHEUS_URL:-}
+      PROMETHEUS_TOKEN: ${PROMETHEUS_TOKEN:-}
+      PROMETHEUS_USERNAME: ${PROMETHEUS_USERNAME:-}
+      PROMETHEUS_PASSWORD: ${PROMETHEUS_PASSWORD:-}
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: montic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-montic}
+      POSTGRES_DB: montic
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montic -d montic"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
