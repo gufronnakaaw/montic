@@ -1,26 +1,283 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:is(.dark *));
+
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@custom-variant data-checked {
+  &:where([data-state="checked"]),
+  &:where([data-checked]:not([data-checked="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]),
+  &:where([data-unchecked]:not([data-unchecked="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]),
+  &:where([data-horizontal]:not([data-horizontal="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]),
+  &:where([data-vertical]:not([data-vertical="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-inset {
+  &:where([data-inset]:not([data-inset="false"])) {
+    @slot;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:root {
+  --montic-canvas: #0e0e0e;
+  --montic-sidebar: #131313;
+  --montic-surface: #141414;
+  --montic-surface-2: #1a1a1a;
+  --montic-surface-3: #1f1f1f;
+  --montic-surface-4: #242424;
+  --montic-line: #222222;
+  --montic-line-2: #262626;
+
+  --montic-ink: #ededed;
+  --montic-ink-2: #a1a1a1;
+  --montic-ink-3: #8c8c8c;
+  --montic-ink-4: #777777;
+
+  --montic-pink: #f472b6;
+  --montic-blue: #5b9cf6;
+  --montic-violet: #a78bfa;
+  --montic-green: #3fb950;
+  --montic-green-2: #56d364;
+  --montic-yellow: #e3b341;
+  --montic-red: #f2555a;
+
+  --radius: 0.625rem;
+  --background: var(--montic-canvas);
+  --foreground: var(--montic-ink);
+  --card: var(--montic-surface);
+  --card-foreground: var(--montic-ink);
+  --popover: var(--montic-surface-2);
+  --popover-foreground: var(--montic-ink);
+  --primary: var(--montic-ink);
+  --primary-foreground: #111111;
+  --secondary: var(--montic-surface-3);
+  --secondary-foreground: var(--montic-ink);
+  --muted: var(--montic-surface-3);
+  --muted-foreground: var(--montic-ink-2);
+  --accent: var(--montic-surface-4);
+  --accent-foreground: var(--montic-ink);
+  --destructive: var(--montic-red);
+  --border: var(--montic-line);
+  --input: var(--montic-line-2);
+  --ring: #3a3a3a;
+  --chart-1: var(--montic-pink);
+  --chart-2: var(--montic-blue);
+  --chart-3: var(--montic-yellow);
+  --chart-4: var(--montic-violet);
+  --chart-5: var(--montic-green);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-brand: var(--font-poppins);
+
+  --color-canvas: var(--montic-canvas);
+  --color-sidebar: var(--montic-sidebar);
+  --color-surface: var(--montic-surface);
+  --color-surface-2: var(--montic-surface-2);
+  --color-surface-3: var(--montic-surface-3);
+  --color-surface-4: var(--montic-surface-4);
+  --color-line: var(--montic-line);
+  --color-line-2: var(--montic-line-2);
+  --color-ink: var(--montic-ink);
+  --color-ink-2: var(--montic-ink-2);
+  --color-ink-3: var(--montic-ink-3);
+  --color-ink-4: var(--montic-ink-4);
+  --color-pink: var(--montic-pink);
+  --color-blue: var(--montic-blue);
+  --color-violet: var(--montic-violet);
+  --color-green: var(--montic-green);
+  --color-green-2: var(--montic-green-2);
+  --color-yellow: var(--montic-yellow);
+  --color-red: var(--montic-red);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([data-disabled]),
+  [role="menuitemradio"]:not([data-disabled]),
+  [role="menuitemcheckbox"]:not([data-disabled]),
+  [role="option"]:not([data-disabled]),
+  [role="tab"],
+  [role="switch"]:not([data-disabled]),
+  [role="checkbox"]:not([data-disabled]),
+  [role="radio"]:not([data-disabled]),
+  a[href],
+  summary,
+  select {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--montic-ink) 25%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a2a transparent;
+  }
+}
+
+@utility montic-elevated {
+  --montic-surface: #1a1a1a;
+  --montic-surface-2: #212121;
+  --montic-surface-3: #272727;
+  --montic-surface-4: #2e2e2e;
+  --montic-line: #2a2a2a;
+  --montic-line-2: #323232;
+  --card: var(--montic-surface);
+  --popover: var(--montic-surface);
+  --secondary: var(--montic-surface-3);
+  --muted: var(--montic-surface-3);
+  --accent: var(--montic-surface-4);
+  --border: var(--montic-line);
+  --input: var(--montic-line-2);
+  background-color: var(--montic-surface);
+  border-color: #333333;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 28px 72px -12px rgb(0 0 0 / 0.8);
+}
+
+@utility montic-popover {
+  --montic-surface-2: #1f1f1f;
+  --montic-surface-3: #282828;
+  --montic-surface-4: #2f2f2f;
+  --montic-line: #2e2e2e;
+  --montic-line-2: #363636;
+  --popover: var(--montic-surface-2);
+  --muted: var(--montic-surface-3);
+  --accent: var(--montic-surface-4);
+  --border: var(--montic-line);
+  background-color: var(--montic-surface-2);
+  border-color: #383838;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 16px 40px -8px rgb(0 0 0 / 0.7);
+}
+
+@utility montic-overlay {
+  background-color: rgb(0 0 0 / 0.6);
+  @supports (backdrop-filter: blur(1px)) {
+    backdrop-filter: blur(3px);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+@layer components {
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  @media (max-width: 39.99rem) {
+    .montic-summary-grid > :nth-child(n + 3) {
+      border-top-width: 1px;
+    }
+    .montic-summary-grid > :nth-child(2n) {
+      border-left-width: 1px;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 79.99rem) {
+    .montic-summary-grid > :nth-child(n + 4) {
+      border-top-width: 1px;
+    }
+    .montic-summary-grid > :not(:nth-child(3n + 1)) {
+      border-left-width: 1px;
+    }
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .montic-topbar-actions [data-icon-collapsible] {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .montic-topbar-actions [data-icon-collapsible] > [data-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
 }
