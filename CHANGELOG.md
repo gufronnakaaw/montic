@@ -8,6 +8,11 @@ While montic is on `0.x`, minor releases may include breaking changes; they are 
 
 ## [Unreleased]
 
+### Added
+
+- Docker support. A `Dockerfile` and a `docker-compose.yml` that runs montic with its own PostgreSQL. Migrations run automatically when the container starts.
+- Prebuilt images for `linux/amd64` and `linux/arm64` on `ghcr.io/gufronnakaaw/montic`, built by GitHub Actions on every push to `main` (tag `latest`) and on version tags (for example `1.2.3` and `1.2`).
+
 ### Changed
 
 - A database is now required. montic stops at startup with a clear error when `DATABASE_URL` is not set. `PROMETHEUS_URL` still works, as an extra read-only data source.
