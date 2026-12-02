@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in montic is broken or behaves unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security issue? Please don't open a public issue. Report it privately from the repository's Security tab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: montic version
+      placeholder: 0.2.0 or commit sha
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - Vercel
+        - Docker
+        - Own server (bun run start)
+        - Local development
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: database
+    attributes:
+      label: Database
+      placeholder: Neon, Supabase, Postgres 17 in Docker, ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Server logs, browser console errors or screenshots. Remove tokens, passwords, hostnames and IPs first.
+      render: text
