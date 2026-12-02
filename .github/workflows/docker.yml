@@ -8,12 +8,14 @@ on:
       - "**.md"
       - ".github/assets/**"
       - "LICENSE"
+      - "site/**"
   pull_request:
     branches: [main]
     paths-ignore:
       - "**.md"
       - ".github/assets/**"
       - "LICENSE"
+      - "site/**"
   workflow_dispatch:
 
 permissions:
