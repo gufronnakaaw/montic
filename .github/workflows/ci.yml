@@ -45,7 +45,7 @@ jobs:
       - name: Lint
         run: bun run lint
       - name: Type check
-        run: bunx tsc --noEmit
+        run: bunx next typegen && bunx tsc --noEmit
       - name: Apply migrations
         run: bun run db:deploy
       - name: Check schema matches migrations
@@ -70,6 +70,6 @@ jobs:
       - name: Lint
         run: bun run lint
       - name: Type check
-        run: bunx tsc --noEmit
+        run: bunx next typegen && bunx tsc --noEmit
       - name: Build
         run: bun run build

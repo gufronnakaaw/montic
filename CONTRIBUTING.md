@@ -59,7 +59,7 @@ This project uses a recent Next.js with breaking changes from older versions. Wh
 3. Run the same checks as CI before pushing:
    ```bash
    bun run lint
-   bunx tsc --noEmit
+   bunx next typegen && bunx tsc --noEmit
    bun run build
    ```
    For changes in `site/`, run the same commands inside `site/`.
