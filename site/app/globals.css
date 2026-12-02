@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-brand: var(--font-poppins);
+
+  --color-canvas: #0a0a0a;
+  --color-deep: #050505;
+  --color-card: #111111;
+  --color-code: #0a0a0a;
+  --color-ink: #ededed;
+  --color-ink-2: #a1a1a1;
+  --color-ink-3: #8c8c8c;
+  --color-ink-4: #6e6e6e;
+  --color-green: #3fb950;
+  --color-blue: #5b9cf6;
+  --color-violet: #a78bfa;
+  --color-yellow: #e3b341;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-ink) 25%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a2a transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #2a2a2a;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3a3a;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(12px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal][data-shown] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  [data-enter] {
+    animation: enter 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--intro-delay, 0ms) + var(--reveal-delay, 0ms));
+  }
+  [data-enter="rise"] {
+    animation-name: rise;
+    animation-duration: 1.2s;
+  }
+  html {
+    --intro-delay: 1250ms;
+  }
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: var(--color-deep);
+    animation: intro-out 0.45s cubic-bezier(0.4, 0, 0.2, 1) 1.15s forwards;
+  }
+  .intro-mark {
+    width: clamp(96px, 14vw, 160px);
+    animation:
+      intro-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      intro-lift 0.45s cubic-bezier(0.4, 0, 0.2, 1) 1.15s forwards;
+  }
+  .intro-mark path {
+    fill: var(--color-ink);
+    fill-opacity: 0;
+    stroke: var(--color-ink);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      intro-draw 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards,
+      intro-fill 0.4s ease 0.65s forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes intro-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes intro-fill {
+  to {
+    fill-opacity: 1;
+  }
+}
+
+@keyframes intro-lift {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(12px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.98);
+  }
+}
