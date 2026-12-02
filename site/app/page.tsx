@@ -136,10 +136,13 @@ function Hero() {
         <a
           {...enter(0)}
           {...link(RELEASES)}
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1.5 pr-3.5 pl-2.5 font-mono text-[12.5px] text-[#c9c9c9] transition-colors hover:bg-white/10"
+          className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1.5 pr-3.5 pl-2.5 font-mono text-[12.5px] whitespace-nowrap text-[#c9c9c9] transition-colors hover:bg-white/10"
         >
-          <span className="size-[7px] rounded-full bg-green" />
-          v{VERSION} · Docker images and MCP tool access
+          <span className="size-[7px] shrink-0 rounded-full bg-green" />
+          <span className="truncate">
+            v{VERSION} · <span className="sm:hidden">Docker and MCP tools</span>
+            <span className="hidden sm:inline">Docker images and MCP tool access</span>
+          </span>
         </a>
         <h1 {...enter(80)} className="text-[44px] leading-[1.06] font-semibold tracking-[-0.035em] text-ink md:text-[68px]">
           Watch your servers.
