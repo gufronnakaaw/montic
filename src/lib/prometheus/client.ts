@@ -37,6 +37,8 @@ export type PromBuildInfo = {
   goVersion: string
 }
 
+export type PromMetricMetadata = { type: string; help: string; unit: string }
+
 export class PrometheusError extends Error {
   constructor(
     message: string,
@@ -117,6 +119,14 @@ export function createPromClient(config: PromConfig) {
 
     async labelValues(label: string, match?: string): Promise<string[]> {
       return request<string[]>(`label/${encodeURIComponent(label)}/values`, match ? { "match[]": match } : {})
+    },
+
+    async series(match: string, opts: { start: number; end: number; limit?: number }): Promise<PromLabels[]> {
+      return request<PromLabels[]>("series", { "match[]": match, start: opts.start, end: opts.end, limit: opts.limit })
+    },
+
+    async metadata(): Promise<Record<string, PromMetricMetadata[]>> {
+      return request<Record<string, PromMetricMetadata[]>>("metadata")
     },
 
     async buildInfo(): Promise<PromBuildInfo> {
