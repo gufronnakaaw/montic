@@ -140,8 +140,8 @@ function Hero() {
         >
           <span className="size-[7px] shrink-0 rounded-full bg-green" />
           <span className="truncate">
-            v{VERSION} · <span className="sm:hidden">Docker and MCP tools</span>
-            <span className="hidden sm:inline">Docker images and MCP tool access</span>
+            v{VERSION} · <span className="sm:hidden">PromQL Explore</span>
+            <span className="hidden sm:inline">Explore metrics with PromQL</span>
           </span>
         </a>
         <h1 {...enter(80)} className="text-[44px] leading-[1.06] font-semibold tracking-[-0.035em] text-ink md:text-[68px]">
