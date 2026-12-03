@@ -1,6 +1,7 @@
 "use client"
 
-import { Copy, Ellipsis } from "lucide-react"
+import Link from "next/link"
+import { Compass, Copy, Ellipsis } from "lucide-react"
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
@@ -43,6 +44,11 @@ export function PanelMenu({ query, className }: { query: string; className?: str
           {query}
         </pre>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={`/explore?q=${encodeURIComponent(query)}`}>
+            <Compass /> Open in Explore
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void copyQuery(query)}>
           <Copy /> Copy query
         </DropdownMenuItem>
