@@ -50,6 +50,7 @@ export function LogoutButton({
 }) {
   const logout = useLogout()
   const [confirming, setConfirming] = React.useState(false)
+  React.useLayoutEffect(() => () => setConfirming(false), [])
   return (
     <>
       <Tooltip>
