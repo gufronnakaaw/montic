@@ -8,6 +8,8 @@ While montic is on `0.x`, minor releases may include breaking changes; they are 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
 - Explore page (`/explore`) for running PromQL against the selected data source. The editor highlights syntax and autocompletes functions and metric names. Results show as a graph, a table or raw JSON, in range or instant mode, and follow the time range and refresh interval. The query lives in the URL, so it can be shared, and recent queries are kept in the browser.
