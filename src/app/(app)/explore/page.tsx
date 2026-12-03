@@ -1,9 +1,28 @@
+import { Suspense } from "react"
 import { Compass } from "lucide-react"
 
-import { ComingSoon } from "@/components/montic/coming-soon"
+import { Topbar } from "@/components/montic/topbar"
+import { Skeleton } from "@/components/montic/states"
+import { ExploreView } from "@/components/explore/explore-view"
 
 export const metadata = { title: "Explore" }
 
-export default function ExplorePage() {
-  return <ComingSoon title="Explore" icon={Compass} note="Run ad-hoc PromQL queries and inspect raw series." />
+function ExploreFallback() {
+  return (
+    <div className="flex flex-col gap-3 p-3 md:gap-4 md:p-4">
+      <Skeleton className="h-[108px] w-full rounded-xl" />
+      <Skeleton className="h-[320px] w-full rounded-xl" />
+    </div>
+  )
+}
+
+export default function Page() {
+  return (
+    <>
+      <Topbar title="Explore" icon={Compass} />
+      <Suspense fallback={<ExploreFallback />}>
+        <ExploreView />
+      </Suspense>
+    </>
+  )
 }

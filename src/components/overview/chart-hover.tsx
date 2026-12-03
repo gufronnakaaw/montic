@@ -68,7 +68,7 @@ export function HoverDot({ x, y, className }: { x: number; y: number; className:
   )
 }
 
-export type TooltipRow = { key: string; label: string; swatch: string; value: string }
+export type TooltipRow = { key: string; label: string; swatch: string; value: string; color?: string }
 
 const TOOLTIP_W = 156
 const TOOLTIP_FIT = 176
@@ -112,8 +112,11 @@ export function ChartTooltip({
       <div className="mb-1.5 font-mono text-[11px] leading-4 whitespace-nowrap text-ink-3">{time}</div>
       {rows.map((r) => (
         <div key={r.key} className="flex h-5 items-center gap-2 text-[13px] whitespace-nowrap">
-          <span className={cn("size-2 shrink-0 rounded-[2px]", r.swatch)} />
-          <span className="text-[#c9c9c9]">{r.label}</span>
+          <span
+            className={cn("size-2 shrink-0 rounded-[2px]", r.swatch)}
+            style={r.color ? { backgroundColor: r.color } : undefined}
+          />
+          <span className="max-w-80 truncate text-[#c9c9c9]">{r.label}</span>
           <span className="ml-auto pl-5 font-mono text-[12.5px] text-ink">{r.value}</span>
         </div>
       ))}

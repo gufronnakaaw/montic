@@ -82,4 +82,9 @@ export const tokenTabs = ["sd", "mcp"] as const
 export type TokenTab = (typeof tokenTabs)[number]
 export const tokensSearchParams = { type: parseAsStringLiteral(tokenTabs).withDefault("sd") }
 
-export const filterOptions = { history: "replace", shallow: true, clearOnDefault: true } as const
+export const exploreSearchParams = {
+  q: parseAsString.withDefault(""),
+  mode: parseAsStringLiteral(["range", "instant"] as const).withDefault("range"),
+}
+
+export const filterOptions ={ history: "replace", shallow: true, clearOnDefault: true } as const
