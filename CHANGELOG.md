@@ -8,6 +8,10 @@ While montic is on `0.x`, minor releases may include breaking changes; they are 
 
 ## [Unreleased]
 
+### Changed
+
+- Docker images are now built only for version tags; `latest` points to the newest release. The `main` and `sha-*` tags are no longer updated.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
