@@ -8,9 +8,11 @@ While montic is on `0.x`, minor releases may include breaking changes; they are 
 
 ## [Unreleased]
 
-### Added
+## [0.3.1] - 2026-12-14
 
-- **Add server** can register a server without a port, with a choice of http or https, for node_exporter behind a reverse proxy on a domain.
+### Fixed
+
+- **Add server** no longer requires a port, so a server behind a reverse proxy on a domain can be added. Pick http or https; without a port Prometheus uses 80 or 443.
 
 ### Changed
 
