@@ -17,7 +17,7 @@ import { useSdInfo } from "@/components/settings/sd-api"
 import { StepDetails } from "./step-details"
 import { StepInstall } from "./step-install"
 import { StepVerify, type TargetStatus } from "./step-verify"
-import { activeLabels, isValid, validate, type ServerForm } from "./validation"
+import { activeLabels, endpoint, isValid, validate, type ServerForm } from "./validation"
 
 const STEPS = ["Details", "Install", "Verify"]
 const POLL_MS = 3000
@@ -36,6 +36,7 @@ type Created = { id: string; data_source_id: string }
 
 const initialForm = (): ServerForm => ({
   name: "",
+  scheme: "http",
   host: "",
   port: "9100",
   source: "",
@@ -175,7 +176,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
     labels: true,
   }
 
-  const address = !errors.host && !errors.port ? `${form.host.trim()}:${form.port.trim()}` : ""
+  const address = !errors.host && !errors.port ? endpoint(form) : ""
   const debouncedAddress = useDebounced(address, 400)
   const checkAddress = address && debouncedAddress === address ? address : ""
   const check = useQuery({
@@ -201,7 +202,8 @@ function Wizard({ onClose }: { onClose: () => void }) {
 
   const payload = () => ({
     job: "node",
-    address: `${form.host.trim()}:${form.port.trim()}`,
+    address: endpoint(form),
+    scheme: form.scheme,
     display_name: form.name.trim(),
     scrape_interval: form.interval,
     labels: Object.fromEntries(activeLabels(form).map((l) => [l.key.trim(), l.value.trim()])),
@@ -278,7 +280,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           action: { label: "Open", onClick: () => router.push(`/targets?job=${encodeURIComponent(action.job)}`) },
         })
       } else {
-        toast.success(`${form.host.trim()}:${form.port.trim()} removed`)
+        toast.success(`${endpoint(form)} removed`)
       }
       onClose()
     },

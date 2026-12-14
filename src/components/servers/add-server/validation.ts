@@ -2,6 +2,7 @@ export type LabelRow = { id: string; key: string; value: string }
 
 export type ServerForm = {
   name: string
+  scheme: "http" | "https"
   host: string
   port: string
   source: string
@@ -34,8 +35,7 @@ export function validate(f: ServerForm): FieldErrors {
   }
 
   const port = f.port.trim()
-  if (!port) e.port = "Port is required."
-  else if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) e.port = "Port must be 1–65535."
+  if (port && (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)) e.port = "Port must be 1–65535."
 
   const labels: Record<string, string> = {}
   for (const l of f.labels) {
@@ -52,3 +52,7 @@ export function validate(f: ServerForm): FieldErrors {
 export const isValid = (e: FieldErrors) => !e.name && !e.host && !e.port && !e.labels
 
 export const activeLabels = (f: ServerForm) => f.labels.filter((l) => l.key.trim())
+
+export const endpoint = (f: ServerForm) => (f.port.trim() ? `${f.host.trim()}:${f.port.trim()}` : f.host.trim())
+
+export const NODE_PORT = "9100"

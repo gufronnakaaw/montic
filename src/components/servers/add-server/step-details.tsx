@@ -8,6 +8,11 @@ import { FilterDropdown, type DropdownOption } from "@/components/montic/filter-
 import { LabelsEditor } from "./labels-editor"
 import type { FieldErrors, ServerForm } from "./validation"
 
+const SCHEMES = [
+  { value: "http", label: "http" },
+  { value: "https", label: "https" },
+]
+
 export const INTERVALS = [
   { value: "15s", label: "15s" },
   { value: "30s", label: "30s" },
@@ -26,7 +31,7 @@ function Field({
   children,
 }: {
   id: string
-  label: string
+  label: React.ReactNode
   error?: string
   className?: string
   children: (p: InputProps) => React.ReactNode
@@ -83,7 +88,19 @@ export function StepDetails({
         )}
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
+      <div className="grid gap-4 sm:grid-cols-[96px_minmax(0,1fr)_110px]">
+        <div>
+          <span className="mb-1.5 block text-[12.5px] leading-none font-medium text-ink-2">Scheme</span>
+          <FilterDropdown
+            size="md"
+            heading="Scheme"
+            options={SCHEMES}
+            value={form.scheme}
+            onValueChange={(scheme) => onChange({ scheme: scheme as ServerForm["scheme"] })}
+            mono
+            className="h-9 w-full justify-between bg-surface-2"
+          />
+        </div>
         <Field id="node-host" label="Host / IP" error={show.host ? errors.host : undefined}>
           {(p) => (
             <Input
@@ -98,13 +115,22 @@ export function StepDetails({
             />
           )}
         </Field>
-        <Field id="node-port" label="Port" error={show.port ? errors.port : undefined}>
+        <Field
+          id="node-port"
+          label={
+            <>
+              Port <span className="font-normal text-ink-4">optional</span>
+            </>
+          }
+          error={show.port ? errors.port : undefined}
+        >
           {(p) => (
             <Input
               {...p}
               value={form.port}
               onChange={(e) => onChange({ port: e.target.value })}
               onBlur={() => onBlur("port")}
+              placeholder={form.scheme === "https" ? "443" : "80"}
               inputMode="numeric"
               autoComplete="off"
               className={input + " font-mono"}
@@ -112,6 +138,15 @@ export function StepDetails({
           )}
         </Field>
       </div>
+      {!form.port.trim() ? (
+        <p className="-mt-2 text-[12px] text-ink-3">
+          Without a port, Prometheus scrapes{" "}
+          <span className="font-mono break-words text-ink-2">
+            {form.scheme}://{form.host.trim() || "host"}/metrics
+          </span>
+          , for example through a reverse proxy.
+        </p>
+      ) : null}
       {endpointNotice}
 
       <div className="grid gap-4 sm:grid-cols-2">

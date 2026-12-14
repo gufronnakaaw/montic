@@ -11,7 +11,7 @@ import { sdSnippet, useSdInfo } from "@/components/settings/sd-api"
 import { useCreateToken, useTokens } from "@/components/tokens/api"
 import { TokenReveal } from "@/components/tokens/token-dialogs"
 import { CodeBlock } from "./code-block"
-import { activeLabels, type ServerForm } from "./validation"
+import { NODE_PORT, activeLabels, endpoint, type ServerForm } from "./validation"
 
 const VERSION = "1.8.2"
 const TARBALL = `https://github.com/prometheus/node_exporter/releases/download/v${VERSION}/node_exporter-${VERSION}.linux-amd64.tar.gz`
@@ -63,8 +63,9 @@ function staticYaml(f: ServerForm) {
     "scrape_configs:",
     "  - job_name: node",
     `    scrape_interval: ${f.interval}`,
+    ...(f.scheme === "https" ? ["    scheme: https"] : []),
     "    static_configs:",
-    `      - targets: ["${f.host.trim()}:${f.port.trim()}"]`,
+    `      - targets: ["${endpoint(f)}"]`,
   ]
   if (labels.length) {
     lines.push("        labels:")
@@ -170,13 +171,25 @@ export function StepInstall({
   onNavigate?: () => void
 }) {
   const [open, setOpen] = React.useState(false)
-  const port = form.port.trim()
+  const proxied = !form.port.trim()
+  const port = form.port.trim() || NODE_PORT
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <p className="text-[13px] text-ink-2">
-        Run node_exporter on <span className="font-mono text-ink">{form.host.trim()}</span> so it exposes metrics on port{" "}
-        <span className="font-mono text-ink">{port}</span>.
-      </p>
+      {proxied ? (
+        <p className="text-[13px] text-ink-2">
+          Run node_exporter on <span className="font-mono text-ink">{form.host.trim()}</span>, then point your reverse
+          proxy at port <span className="font-mono text-ink">{port}</span> so{" "}
+          <span className="font-mono break-words text-ink">
+            {form.scheme}://{form.host.trim()}/metrics
+          </span>{" "}
+          serves its metrics.
+        </p>
+      ) : (
+        <p className="text-[13px] text-ink-2">
+          Run node_exporter on <span className="font-mono text-ink">{form.host.trim()}</span> so it exposes metrics on
+          port <span className="font-mono text-ink">{port}</span>.
+        </p>
+      )}
 
       <Tabs defaultValue="docker" className="min-w-0 flex-col gap-3">
         <TabsList className="h-9 w-fit rounded-lg border border-line-2 bg-surface-2 p-0.5">
@@ -204,8 +217,17 @@ export function StepInstall({
       <ConnectPrometheus token={token} onToken={onToken} onNavigate={onNavigate} />
 
       <p className="text-[12.5px] text-ink-3">
-        Open port <span className="font-mono text-ink-2">{port}</span> to the Prometheus server only, not to the public
-        internet.
+        {proxied ? (
+          <>
+            Keep port <span className="font-mono text-ink-2">{port}</span> closed to the public internet and let only the
+            reverse proxy reach it.
+          </>
+        ) : (
+          <>
+            Open port <span className="font-mono text-ink-2">{port}</span> to the Prometheus server only, not to the
+            public internet.
+          </>
+        )}
       </p>
 
       <div className="min-w-0">

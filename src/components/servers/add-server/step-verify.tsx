@@ -3,7 +3,7 @@
 import { AlertTriangle, Check, Clock, Loader2, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import type { ServerForm } from "./validation"
+import { endpoint as endpointOf, type ServerForm } from "./validation"
 
 export type TargetStatus = {
   id: string
@@ -154,7 +154,7 @@ export function StepVerify({
   wrongExporter: WrongExporterActions
 }) {
   const name = form.name.trim()
-  const endpoint = `${form.host.trim()}:${form.port.trim()}`
+  const endpoint = endpointOf(form)
   const { saving, saveError, saved, status, elapsed, timedOut } = state
   const notNode = status?.status === "up" && status.exporter_check?.node_exporter === false
   const up = status?.status === "up" && !notNode
@@ -229,7 +229,11 @@ export function StepVerify({
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-[12.5px] text-ink-2">
             <li>Is the node_exporter service running on the host?</li>
-            <li>Is port {form.port.trim()} open to the Prometheus server?</li>
+            {form.port.trim() ? (
+              <li>Is port {form.port.trim()} open to the Prometheus server?</li>
+            ) : (
+              <li>Does the reverse proxy forward /metrics to node_exporter?</li>
+            )}
             <li>Is the host or IP correct and reachable from Prometheus?</li>
           </ul>
           <button
