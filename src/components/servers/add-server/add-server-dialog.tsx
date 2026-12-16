@@ -85,7 +85,7 @@ function Stepper({ step }: { step: number }) {
   )
 }
 
-function Btn({
+export function Btn({
   variant,
   className,
   ...props
@@ -105,7 +105,7 @@ function Btn({
   )
 }
 
-function Notice({ tone, children }: { tone: "warn" | "error" | "muted" | "info"; children: React.ReactNode }) {
+export function Notice({ tone, children }: { tone: "warn" | "error" | "muted" | "info"; children: React.ReactNode }) {
   return (
     <div
       role={tone === "muted" || tone === "info" ? undefined : "alert"}

@@ -25,6 +25,8 @@ import { formatBytes, type ServerDTO, type ServersResponse } from "@/lib/mock/se
 import { NoDataSourceState, NoServersState, QueryErrorState, UpdatedAgo } from "./live-status";
 import { ServerCard, ServerCardSkeleton } from "./server-card";
 import { ServerTable, ServerTableSkeleton } from "./server-table";
+import { unmarkServer, usePendingServers } from "./server-changes";
+import type { ServerActions } from "./server-menu";
 
 const SORTS: { value: ServerSort; label: string }[] = [
   { value: "cpu", label: "CPU usage" },
@@ -34,12 +36,15 @@ const SORTS: { value: ServerSort; label: string }[] = [
   { value: "uptime", label: "Uptime" },
 ];
 
+const PENDING_REFETCH_MS = 5_000;
+
 function useServers() {
   const { ds, range, refetchInterval } = useLiveSettings();
+  const pending = usePendingServers(ds).size > 0;
   const query = useQuery({
     queryKey: ["servers", ds, range],
     queryFn: ({ signal }) => apiFetch<ServersResponse>(`/api/servers${qs({ ds, range })}`, { signal }),
-    refetchInterval,
+    refetchInterval: pending ? Math.min(refetchInterval || PENDING_REFETCH_MS, PENDING_REFETCH_MS) : refetchInterval,
     placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === ds ? prev : undefined),
   });
   return { query, ds, range };
@@ -210,6 +215,22 @@ function ServersBody({
   const data = query?.data;
   const loading = !query || query.isPending;
   const servers = React.useMemo(() => filterServers(data?.servers ?? [], values), [data, values]);
+  const pending = usePendingServers(ds);
+  const updatedAt = query?.dataUpdatedAt ?? 0;
+
+  React.useEffect(() => {
+    if (!data?.data_source) return;
+    for (const [key, { since }] of pending) {
+      if (updatedAt <= since) continue;
+      const server = data.servers.find((n) => n.key === key);
+      if (!server || server.managed_id) unmarkServer(ds, key);
+    }
+  }, [data, pending, updatedAt, ds]);
+
+  const actions = React.useMemo<ServerActions | undefined>(
+    () => (data?.data_source ? { ds, sourceName: data.data_source.name, pending } : undefined),
+    [data, ds, pending],
+  );
 
   const hrefFor = React.useCallback(
     (n: ServerDTO) =>
@@ -245,11 +266,11 @@ function ServersBody({
       values.view === "grid" ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
           {servers.map((n) => (
-            <ServerCard key={n.key} server={n} href={hrefFor(n)} rangeLabel={range} />
+            <ServerCard key={n.key} server={n} href={hrefFor(n)} rangeLabel={range} actions={actions} />
           ))}
         </div>
       ) : (
-        <ServerTable servers={servers} hrefFor={hrefFor} />
+        <ServerTable servers={servers} hrefFor={hrefFor} actions={actions} />
       );
   }
 

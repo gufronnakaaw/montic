@@ -33,6 +33,6 @@ export const GET = handle(async (req: NextRequest) => {
     return ok<ServersResponse>({ data_source: null, summary: summarizeServers([]), servers: [], targets_total: 0 })
   }
 
-  const data = await getServersOverview(resolved.client, range)
+  const data = await getServersOverview(resolved.client, range, resolved.ds)
   return ok<ServersResponse>({ data_source: resolved.ds, ...data })
 })

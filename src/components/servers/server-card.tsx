@@ -2,8 +2,8 @@ import * as React from "react";
 import Link from "next/link";
 import { Server } from "lucide-react";
 
-import { StatusChip } from "@/components/montic/controls";
 import { Skeleton } from "@/components/montic/states";
+import { ServerMenuFor, ServerStatus, type ServerActions } from "./server-menu";
 import { cn } from "@/lib/utils";
 import { formatAgo } from "@/lib/mock/targets";
 import {
@@ -151,10 +151,12 @@ export function ServerCard({
   server,
   href,
   rangeLabel,
+  actions,
 }: {
   server: ServerDTO;
   href: string;
   rangeLabel: string;
+  actions?: ServerActions;
 }) {
   const sparkId = React.useId().replace(/:/g, "");
   const down = server.status === "down";
@@ -167,34 +169,37 @@ export function ServerCard({
         down ? "border-red/30" : "border-line",
       )}
     >
-      <Link
-        href={href}
-        title={`Open ${server.instance} in Overview`}
-        className="group flex cursor-pointer items-center gap-3 px-4 pt-4"
-      >
-        <span
-          className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-lg border border-line-2 bg-surface-2 transition-colors group-hover:border-[#3a3a3a]",
-            down ? "text-ink-4" : "text-ink-2",
-          )}
+      <div className="flex items-center gap-2 px-4 pt-4">
+        <Link
+          href={href}
+          title={`Open ${server.instance} in Overview`}
+          className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3"
         >
-          <Server className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] leading-5 font-medium text-ink underline-offset-4 group-hover:underline">
-            {server.name}
-          </h3>
-          <p className="truncate font-mono text-xs text-ink-3">
-            {server.host !== server.name ? (
-              <>
-                {server.host} <span className="px-0.5">&middot;</span>{" "}
-              </>
-            ) : null}
-            {server.os}
-          </p>
-        </div>
-        <StatusChip tone={down ? "down" : "up"}>{server.status}</StatusChip>
-      </Link>
+          <span
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-lg border border-line-2 bg-surface-2 transition-colors group-hover:border-[#3a3a3a]",
+              down ? "text-ink-4" : "text-ink-2",
+            )}
+          >
+            <Server className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-[15px] leading-5 font-medium text-ink underline-offset-4 group-hover:underline">
+              {server.name}
+            </h3>
+            <p className="truncate font-mono text-xs text-ink-3">
+              {server.host !== server.name ? (
+                <>
+                  {server.host} <span className="px-0.5">&middot;</span>{" "}
+                </>
+              ) : null}
+              {server.os}
+            </p>
+          </div>
+          <ServerStatus server={server} actions={actions} down={down} />
+        </Link>
+        <ServerMenuFor server={server} actions={actions} className="-mr-1.5" />
+      </div>
 
       <div className="mt-4 flex flex-col gap-3 px-4">
         <MetricRow label="CPU" value={server.cpu} base="pink" />

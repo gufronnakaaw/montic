@@ -60,6 +60,8 @@ export function StepDetails({
   onBlur,
   sources,
   endpointNotice,
+  sourceReadOnly,
+  intervals = INTERVALS,
 }: {
   form: ServerForm
   errors: FieldErrors
@@ -69,6 +71,8 @@ export function StepDetails({
   onBlur: (f: "name" | "host" | "port") => void
   sources: DropdownOption[]
   endpointNotice?: React.ReactNode
+  sourceReadOnly?: boolean
+  intervals?: DropdownOption[]
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -152,7 +156,13 @@ export function StepDetails({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <span className="mb-1.5 block text-[12.5px] leading-none font-medium text-ink-2">Data source</span>
-          {sources.length ? (
+          {sourceReadOnly ? (
+            <div
+              className="flex h-9 items-center truncate rounded-[9px] border border-line-2 bg-surface-2 px-2.5 font-mono text-xs text-ink-3"
+            >
+              {sources.find((o) => o.value === form.source)?.label ?? form.source}
+            </div>
+          ) : sources.length ? (
             <FilterDropdown
               size="md"
               heading="Data source"
@@ -174,7 +184,7 @@ export function StepDetails({
           <FilterDropdown
             size="md"
             heading="Scrape interval"
-            options={INTERVALS}
+            options={intervals}
             value={form.interval}
             onValueChange={(interval) => onChange({ interval })}
             mono

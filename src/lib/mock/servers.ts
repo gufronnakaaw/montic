@@ -35,6 +35,7 @@ export type ServerDTO = {
   last_seen: string | null
   last_scrape: string | null
   error: string | null
+  managed_id: string | null
   exporters: ServerExporter[]
 }
 
@@ -217,6 +218,7 @@ export function demoServers(now = Date.now(), scraped: Scraped[] = []): ServerDT
       last_seen: d.down ? new Date(now - d.down.lastSeenAgo * 1000).toISOString() : null,
       last_scrape: new Date(now - 4000).toISOString(),
       error: d.down?.error ?? null,
+      managed_id: null,
       exporters: exportersFor({ job: "node", instance: d.instance }, scraped),
     }
   })

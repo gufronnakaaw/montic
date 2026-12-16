@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Server } from "lucide-react";
 
-import { StatusChip } from "@/components/montic/controls";
 import { Panel } from "@/components/montic/panel";
 import { Skeleton } from "@/components/montic/states";
 import { cn } from "@/lib/utils";
 import { formatUptime, type ServerDTO } from "@/lib/mock/servers";
 import { usageTone } from "./server-card";
+import { ServerMenuFor, ServerStatus, type ServerActions } from "./server-menu";
 
 function Pct({
   v,
@@ -56,27 +56,30 @@ function TargetsLink({ n }: { n: ServerDTO }) {
   )
 }
 
-function ServerRowMobile({ n, href }: { n: ServerDTO; href: string }) {
+function ServerRowMobile({ n, href, actions }: { n: ServerDTO; href: string; actions?: ServerActions }) {
   const down = n.status === "down"
   return (
     <div className={cn("rounded-xl border bg-surface p-3", down ? "border-red/30" : "border-line")}>
-      <Link href={href} className="group flex cursor-pointer items-center gap-3">
-        <span
-          className={cn(
-            "grid size-7 shrink-0 place-items-center rounded-md border border-line-2 bg-surface-2",
-            down ? "text-ink-4" : "text-ink-2",
-          )}
-        >
-          <Server className="size-3.5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-medium text-ink underline-offset-4 group-hover:underline">{n.name}</div>
-          <div className="truncate font-mono text-[11.5px] text-ink-3">
-            {serverMeta(n)}
+      <div className="flex items-center gap-2">
+        <Link href={href} className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+          <span
+            className={cn(
+              "grid size-7 shrink-0 place-items-center rounded-md border border-line-2 bg-surface-2",
+              down ? "text-ink-4" : "text-ink-2",
+            )}
+          >
+            <Server className="size-3.5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-medium text-ink underline-offset-4 group-hover:underline">{n.name}</div>
+            <div className="truncate font-mono text-[11.5px] text-ink-3">
+              {serverMeta(n)}
+            </div>
           </div>
-        </div>
-        <StatusChip tone={down ? "down" : "up"}>{n.status}</StatusChip>
-      </Link>
+          <ServerStatus server={n} actions={actions} down={down} />
+        </Link>
+        <ServerMenuFor server={n} actions={actions} touch className="-my-1 -mr-1.5" />
+      </div>
       <div className="mt-3 grid grid-cols-3 gap-3">
         <MiniStat label="CPU" v={n.cpu} base="pink" />
         <MiniStat label="MEM" v={n.mem} base="blue" />
@@ -100,20 +103,37 @@ function ServerRowMobile({ n, href }: { n: ServerDTO; href: string }) {
   )
 }
 
-export function ServerTable({ servers, hrefFor }: { servers: ServerDTO[]; hrefFor: HrefFor }) {
+export function ServerTable({
+  servers,
+  hrefFor,
+  actions,
+}: {
+  servers: ServerDTO[]
+  hrefFor: HrefFor
+  actions?: ServerActions
+}) {
   return (
     <>
       <div className="flex flex-col gap-3 md:hidden">
         {servers.map((n) => (
-          <ServerRowMobile key={n.key} n={n} href={hrefFor(n)} />
+          <ServerRowMobile key={n.key} n={n} href={hrefFor(n)} actions={actions} />
         ))}
       </div>
-      <TableDesktop servers={servers} hrefFor={hrefFor} />
+      <TableDesktop servers={servers} hrefFor={hrefFor} actions={actions} />
     </>
   )
 }
 
-function TableDesktop({ servers, hrefFor }: { servers: ServerDTO[]; hrefFor: HrefFor }) {
+function TableDesktop({
+  servers,
+  hrefFor,
+  actions,
+}: {
+  servers: ServerDTO[]
+  hrefFor: HrefFor
+  actions?: ServerActions
+}) {
+  const withMenu = Boolean(actions) && servers.some((n) => n.managed_id)
   return (
     <Panel className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-180 border-collapse text-[13px]">
@@ -127,6 +147,11 @@ function TableDesktop({ servers, hrefFor }: { servers: ServerDTO[]; hrefFor: Hre
             <th className={TH}>Uptime</th>
             <th className={TH}>Load 1m</th>
             <th className={cn(TH, "text-right")}>Targets</th>
+            {withMenu ? (
+              <th className={cn(TH, "w-12 pl-0")}>
+                <span className="sr-only">Actions</span>
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody>
@@ -153,9 +178,7 @@ function TableDesktop({ servers, hrefFor }: { servers: ServerDTO[]; hrefFor: Hre
                   </Link>
                 </td>
                 <td className="px-4 py-3">
-                  <StatusChip tone={down ? "down" : "up"}>
-                    {n.status}
-                  </StatusChip>
+                  <ServerStatus server={n} actions={actions} down={down} />
                 </td>
                 <td className="px-4 py-3 font-mono text-[12.5px]">
                   <Pct v={n.cpu} base="pink" />
@@ -180,6 +203,11 @@ function TableDesktop({ servers, hrefFor }: { servers: ServerDTO[]; hrefFor: Hre
                 <td className="px-4 py-3 text-right">
                   <TargetsLink n={n} />
                 </td>
+                {withMenu ? (
+                  <td className="py-3 pr-3 pl-0 text-right">
+                    <ServerMenuFor server={n} actions={actions} />
+                  </td>
+                ) : null}
               </tr>
             );
           })}

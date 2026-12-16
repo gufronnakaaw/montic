@@ -7,8 +7,10 @@ import {
   type ServersResponse,
 } from "@/lib/mock/servers"
 import type { TimeRange } from "@/lib/search-params"
+import type { DataSourceDTO } from "@/lib/server/data-sources"
 import { rangeWindow } from "@/lib/time-range"
 import { sampleValue, type PromActiveTarget, type PromClient, type PromVectorItem } from "./client"
+import { indexManaged, managedTargets, matchManaged } from "./targets"
 
 const IGNORED_FS = "tmpfs|devtmpfs|overlay|squashfs|ramfs|nsfs|autofs|fuse.lxcfs|rootfs|tracefs|cgroup2?|proc|sysfs"
 const IGNORED_NET = "lo|veth.*|docker.*|br-.*"
@@ -82,12 +84,15 @@ const NEVER = "0001-01-01"
 export async function getServersOverview(
   client: PromClient,
   range: TimeRange,
+  ds: DataSourceDTO,
 ): Promise<Omit<ServersResponse, "data_source">> {
-  const [unameNow, unameDay, active] = await Promise.all([
+  const [unameNow, unameDay, active, managed] = await Promise.all([
     client.query(QUERIES.unameNow),
     client.query(QUERIES.unameDay),
     client.targets(),
+    managedTargets(ds),
   ])
+  const managedByKey = indexManaged(managed)
 
   const unameNowKeys = new Set(unameNow.map(keyOf))
   const info = labelsByKey(unameDay)
@@ -174,12 +179,13 @@ export async function getServersOverview(
     const hist = history.get(k) ?? []
     const lastScrape = t?.lastScrape && !t.lastScrape.startsWith(NEVER) ? new Date(t.lastScrape).toISOString() : null
     const seen = lastSeen.get(k)
+    const row = matchManaged(managedByKey, job, instance, t?.discoveredLabels.__address__).row
 
     return {
       key: k,
       job,
       instance,
-      name: uname?.nodename || host,
+      name: row?.display_name?.trim() || uname?.nodename || host,
       host,
       os:
         osLabels?.pretty_name ||
@@ -203,6 +209,7 @@ export async function getServersOverview(
       last_seen: up ? lastScrape : seen ? new Date(seen * 1000).toISOString() : null,
       last_scrape: lastScrape,
       error: up ? null : t?.lastError || "target not scraped",
+      managed_id: row?.id ?? null,
       exporters: exportersFor({ job, instance }, scraped),
     }
   })

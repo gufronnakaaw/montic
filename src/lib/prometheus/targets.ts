@@ -13,10 +13,11 @@ import {
 import { hostOf, serverRefs } from "@/lib/mock/servers"
 import type { PromActiveTarget, PromClient, PromMatrixItem } from "./client"
 
-type ManagedRow = {
+export type ManagedRow = {
   id: string
   job: string
   address: string
+  display_name: string | null
   scheme: "http" | "https"
   metrics_path: string
   scrape_interval: string | null
@@ -50,6 +51,23 @@ function mode(values: (string | null | undefined)[]): string | null {
 
 export const targetKey = (job: string, instance: string) => `${job}|${instance}`
 
+export function indexManaged(rows: ManagedRow[]) {
+  const map = new Map<string, ManagedRow>()
+  for (const row of rows) map.set(targetKey(row.job, row.address), row)
+  return map
+}
+
+export function matchManaged(
+  byKey: Map<string, ManagedRow>,
+  job: string,
+  instance: string,
+  address: string | undefined,
+) {
+  const key = targetKey(job, instance)
+  const managedKey = byKey.has(key) ? key : address ? targetKey(job, address) : key
+  return { managedKey, row: byKey.get(managedKey) }
+}
+
 function userLabels(labels: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [k, v] of Object.entries(labels)) {
@@ -66,7 +84,7 @@ function stringLabels(value: unknown): Record<string, string> {
   return out
 }
 
-async function managedTargets(ds: DataSourceDTO): Promise<ManagedRow[]> {
+export async function managedTargets(ds: DataSourceDTO): Promise<ManagedRow[]> {
   if (ds.source !== "db" || !isDatabaseConfigured()) return []
   try {
     return await getDb().target.findMany({
@@ -75,6 +93,7 @@ async function managedTargets(ds: DataSourceDTO): Promise<ManagedRow[]> {
         id: true,
         job: true,
         address: true,
+        display_name: true,
         scheme: true,
         metrics_path: true,
         scrape_interval: true,
@@ -211,8 +230,7 @@ export async function getTargetsOverview(
   const upIdx = indexSeries(upRange.status === "fulfilled" ? upRange.value : [])
   const durIdx = indexSeries(durRange.status === "fulfilled" ? durRange.value : [])
 
-  const managedByKey = new Map<string, ManagedRow>()
-  for (const row of managed) managedByKey.set(targetKey(row.job, row.address), row)
+  const managedByKey = indexManaged(managed)
   const matched = new Set<string>()
 
   const metricsPaths: Record<string, string | null> = {}
@@ -220,9 +238,7 @@ export async function getTargetsOverview(
     const job = t.labels.job ?? t.scrapePool
     const instance = t.labels.instance ?? t.discoveredLabels.__address__ ?? t.scrapeUrl
     const key = targetKey(job, instance)
-    const address = t.discoveredLabels.__address__
-    const managedKey = managedByKey.has(key) ? key : address ? targetKey(job, address) : key
-    const row = managedByKey.get(managedKey)
+    const { managedKey, row } = matchManaged(managedByKey, job, instance, t.discoveredLabels.__address__)
     if (row) matched.add(managedKey)
     metricsPaths[job] ??= t.discoveredLabels.__metrics_path__ ?? null
     const lastScrape = t.lastScrape && t.lastScrape !== NEVER && !t.lastScrape.startsWith("0001") ? t.lastScrape : null
