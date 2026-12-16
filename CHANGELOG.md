@@ -8,6 +8,8 @@ While montic is on `0.x`, minor releases may include breaking changes; they are 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 
 - Edit and remove servers on the Servers page. Servers added through montic get a **⋯** menu on the card, the table and the mobile row. They also show their display name. After a removal or an address change, the old entry shows as Removing… or Updating… until Prometheus drops it.
