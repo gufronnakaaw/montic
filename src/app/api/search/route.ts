@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { FRESH_UNAME } from "@/lib/prometheus/client"
 import { handle, ok } from "@/lib/server/http"
 import { listDataSources, resolvePrometheus } from "@/lib/server/data-sources"
 
@@ -42,7 +43,7 @@ export const GET = handle(async (req: Request) => {
   let targets: SearchItem[] = []
   if (resolved) {
     const [n, t] = await Promise.allSettled([
-      resolved.client.query("node_uname_info"),
+      resolved.client.query(FRESH_UNAME),
       resolved.client.targets(),
     ])
     if (n.status === "fulfilled") {

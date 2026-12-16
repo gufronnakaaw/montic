@@ -10,7 +10,7 @@ import type {
 import { hostOf } from "@/lib/mock/servers"
 import type { TimeRange } from "@/lib/search-params"
 import { rangeWindow } from "@/lib/time-range"
-import { sampleValue, type PromActiveTarget, type PromClient, type PromMatrixItem, type PromVectorItem } from "./client"
+import { FRESH_UNAME, sampleValue, type PromActiveTarget, type PromClient, type PromMatrixItem, type PromVectorItem } from "./client"
 
 
 export function escapeLabel(value: string) {
@@ -67,10 +67,18 @@ export function rateWindow(step: number) {
 
 
 export async function listServerOptions(client: PromClient): Promise<OverviewServerOption[]> {
-  const [uname, up] = await Promise.all([
+  const [uname, up, fresh, active] = await Promise.all([
     client.query("last_over_time(node_uname_info[1d])"),
     client.query("up").catch(() => []),
+    client.query(FRESH_UNAME),
+    client.targets().catch(() => null),
   ])
+  const current =
+    active &&
+    new Set([
+      ...fresh.map((u) => `${u.metric.job}|${u.metric.instance}`),
+      ...active.map((t) => `${t.labels.job ?? t.scrapePool}|${t.labels.instance}`),
+    ])
   const health = new Map<string, number | null>()
   for (const u of up) health.set(`${u.metric.job}|${u.metric.instance}`, sampleValue(u.value))
   const seen = new Map<string, OverviewServerOption>()
@@ -78,7 +86,7 @@ export async function listServerOptions(client: PromClient): Promise<OverviewSer
     const { job, instance } = u.metric
     if (!job || !instance) continue
     const key = `${job}|${instance}`
-    if (seen.has(key)) continue
+    if (seen.has(key) || (current && !current.has(key))) continue
     const v = health.get(key)
     seen.set(key, {
       job,

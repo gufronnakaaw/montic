@@ -12,6 +12,10 @@ While montic is on `0.x`, minor releases may include breaking changes; they are 
 
 - Edit and remove servers on the Servers page. Servers added through montic get a **⋯** menu on the card, the table and the mobile row. They also show their display name. After a removal or an address change, the old entry shows as Removing… or Updating… until Prometheus drops it.
 
+### Fixed
+
+- Servers that Prometheus no longer scrapes now disappear from the Servers page within about two minutes and from the server dropdown on the overview page, where they used to stay for up to a day.
+
 ## [0.3.1] - 2026-12-14
 
 ### Fixed

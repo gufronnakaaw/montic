@@ -9,7 +9,7 @@ import {
 import type { TimeRange } from "@/lib/search-params"
 import type { DataSourceDTO } from "@/lib/server/data-sources"
 import { rangeWindow } from "@/lib/time-range"
-import { sampleValue, type PromActiveTarget, type PromClient, type PromVectorItem } from "./client"
+import { FRESH_UNAME, sampleValue, type PromActiveTarget, type PromClient, type PromVectorItem } from "./client"
 import { indexManaged, managedTargets, matchManaged } from "./targets"
 
 const IGNORED_FS = "tmpfs|devtmpfs|overlay|squashfs|ramfs|nsfs|autofs|fuse.lxcfs|rootfs|tracefs|cgroup2?|proc|sysfs"
@@ -18,7 +18,7 @@ const IGNORED_NET = "lo|veth.*|docker.*|br-.*"
 const CPU = `100 * (1 - avg by (job, instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))`
 
 const QUERIES = {
-  unameNow: "node_uname_info",
+  unameNow: FRESH_UNAME,
   unameDay: "last_over_time(node_uname_info[1d])",
   osInfo: "last_over_time(node_os_info[1d])",
   cpu: CPU,

@@ -135,6 +135,8 @@ export function createPromClient(config: PromConfig) {
   }
 }
 
+export const FRESH_UNAME = "node_uname_info and (time() - timestamp(node_uname_info) < 120)"
+
 export function sampleValue(sample: PromSample | undefined): number | null {
   if (!sample) return null
   const n = Number(sample[1])
